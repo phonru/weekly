@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>同刻 · 跨时区周会预演</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="time.js"></script><script defer src="plan.js"></script><script defer src="app.js"></script>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="logo"><svg width="37" height="37" viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="12" fill="#30366d"/><circle cx="17" cy="20" r="10" stroke="#b4c6fd" stroke-width="2.6" fill="none"/><circle cx="23" cy="20" r="10" stroke="#ffcd75" stroke-width="2.6" fill="none"/><path d="M20 14v6l4 3" fill="none" stroke="white" stroke-width="2.1" stroke-linecap="round"/></svg>同刻</div>
+  <span>跨时区周会预演</span>
+  <nav><button id="how">说明</button><button id="sample">示例</button><button id="load">打开</button><button id="save">保存计划</button></nav>
+</div></header>
+<main class="wrap">
+  <aside>
+    <div class="head"><h1>周会设置</h1><button id="reset">新建</button></div>
+    <div class="fields">
+      <label class="wide">会议名称<input id="title" maxlength="56" autocomplete="off"></label>
+      <label>首次日期<input id="date" type="date" min="2000-01-01" max="2050-12-31"></label>
+      <label>发起地时间<input id="time" type="time" step="60"></label>
+      <label>时长（分钟）<input id="duration" type="number" min="1" max="240"></label>
+      <label>连续周数<input id="weeks" type="number" min="1" max="26"></label>
+      <label class="wide" id="foldRow">重复时刻的处理方式<select id="fold">
+        <option value="ask">先标记，等我选择</option>
+        <option value="earlier">选择第一次出现的时刻</option>
+        <option value="later">选择第二次出现的时刻</option>
+      </select></label>
+    </div>
+    <div class="head sites"><h2>参会地点</h2><span id="count"></span></div>
+    <div id="team"></div><button id="add">＋ 添加地点</button>
+    <p class="help">点地点可修改时区、工作日和可用时段。以第一项作为发起地。</p>
+  </aside>
+  <article>
+    <div class="eyebrow" id="range"></div><h2 id="heading"></h2>
+    <div id="solution" aria-live="polite"></div>
+    <div id="matrix"></div>
+    <p class="help bottom" id="note"></p>
+  </article>
+</main>
+<dialog id="panel" aria-labelledby="dialogTitle">
+<div class="head"><h2 id="dialogTitle"></h2><button id="close" aria-label="关闭">×</button></div>
+<div class="content" id="content"></div>
+<div role="alert" id="alert"></div>
+<div id="foot"></div></dialog>
+<input type="file" hidden id="file" accept=".json">
+<div id="toast" role="status" hidden></div>
+</body></html>

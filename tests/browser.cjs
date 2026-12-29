@@ -1,0 +1,95 @@
+const {browserTest}=require('../tools/browser.cjs');
+const fs=require('node:fs/promises'), path=require('node:path'), assert=require('node:assert/strict');
+const dir=path.resolve(__dirname,'../.studio/weekly-qa');
+const file=process.argv[2]||path.resolve(__dirname,'../index.html');
+browserTest(file,async page=>{
+  await fs.mkdir(dir,{recursive:true});
+  const q=s=>page.locator(s), text=s=>q(s).innerText(), click=s=>q(s).click();
+  const fill=(s,x)=>q(s).fill(x);
+  const download=async s=>{
+    const event=page.waitForEvent('download');await click(s);
+    return fs.readFile(await (await event).path(),'utf8');
+  };
+  const ready=()=>q('[data-mode="wall"]').waitFor();
+  await ready();
+  await page.waitForFunction(()=>document.querySelector('#matrix tbody tr'));
+  assert.match(await text('[data-mode="wall"] .big'),/3 \/ 5/);
+  assert.match(await text('[data-mode="utc"] .big'),/1 \/ 5/);
+  assert.equal(await q('td.warn').count(),3);
+  for(const w of [1440,1100,850,390,320]){
+    await page.setViewportSize({width:w,height:970});
+    const diff=await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
+    assert.ok(diff<=1,'overflow '+w+' '+diff);
+    await page.screenshot({path:path.join(dir,w+'.png'),fullPage:true});
+  }
+  await page.setViewportSize({width:1440,height:950});
+  const saved=await download('#save');
+  const original=JSON.parse(saved);
+  await click('#conflicts');assert.equal(await q('tbody tr').count(),3);
+  await click('[data-mode="utc"]');
+  const utcFile=await download('#save');
+  assert.equal(JSON.parse(utcFile).mode,'utc');
+  assert.equal(await q('tbody tr').count(),1);
+  assert.match(await text('td.warn'),/15:00/);
+  const csv=await download('#csv');
+  assert.equal(csv.split('\r\n').length,16);
+  assert.ok(csv.includes('2026-03-30T14:00:00.000Z'));
+  await click('#text');const note=await download('#txt');
+  assert.match(note,/2026-03-30 15:00/);await click('#close');
+  await click('#add');await fill('#city','试验组');await fill('#zone','Fake/City');
+  await click('#accept');assert.ok((await text('#alert')).length>0);
+  await fill('#zone','Asia/Shanghai');await click('#accept');
+  assert.equal(await q('.city').count(),4);
+  await click('.city:nth-child(4)');await click('#remove');assert.equal(await q('.city').count(),3);
+  await fill('#date','2026-03-08');await fill('#time','02:30');
+  await ready(); assert.ok(await q('#text').isDisabled());
+  await click('[data-mode="wall"]');
+  assert.match(await text('#matrix'),/不存在/);
+  await fill('#date','2026-11-01');await fill('#time','01:30');await ready();
+  assert.match(await text('#matrix'),/两次/);
+  await q('#fold').selectOption('earlier');await ready();
+  assert.match(await q('tbody tr').first().innerText(),/05:30 UTC/);
+  await q('#fold').selectOption('later');await ready();
+  assert.match(await q('tbody tr').first().innerText(),/06:30 UTC/);
+  await fill('#weeks','27');
+  await page.waitForFunction(()=>document.querySelector('#solution').innerText.includes('26'));
+  assert.ok(await q('#save').isDisabled());
+  await q('#file').setInputFiles({name:'original.json',mimeType:'application/json',buffer:Buffer.from(saved)});
+  await click('#accept');await ready();
+  assert.deepEqual(JSON.parse(await download('#save')),original);
+  await q('#file').setInputFiles({name:'utc.json',mimeType:'application/json',buffer:Buffer.from(utcFile)});
+  await click('#accept');await ready();
+  assert.equal(await q('[data-mode="utc"]').getAttribute('aria-pressed'),'true');
+  await click('[data-mode="wall"]');
+  await page.setViewportSize({width:375,height:830});
+  await click('.city:nth-child(2)');await fill('#from','13:00');
+  await click('#accept');
+  assert.equal(await q('td.warn').count(),0);
+  const independent=await page.context().browser().newContext({timezoneId:'America/Los_Angeles'});
+  try{
+    const other=await independent.newPage();
+    await other.goto(page.url());
+    assert.equal(await other.locator('td.warn').count(),3);
+  }finally{await independent.close();}
+  await page.setViewportSize({width:1440,height:950});
+  async function openPlan(data){
+    await q('#file').setInputFiles({name:'week.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(data))});
+    await click('#accept');await ready();
+  }
+  const late={...original,mode:'utc',date:'2026-03-01',time:'23:30',weeks:2,duration:30};
+  await openPlan(late);
+  assert.match(await text('#range'),/2026-03-09/);
+  assert.match(await q('[data-mode="utc"] .strip i').last().getAttribute('title'),/发起地 2026-03-09/);
+  assert.match(await q('[data-mode="wall"] .strip i').last().getAttribute('title'),/发起地 2026-03-08/);
+  await page.screenshot({path:path.join(dir,'midnight.png'),fullPage:true});
+  await click('[data-mode="wall"]');assert.match(await text('#range'),/2026-03-08/);
+  await openPlan({...late,date:'2026-10-26',time:'00:15'});
+  assert.match(await text('#range'),/2026-11-01/);
+  await openPlan({...late,time:'02:30'});
+  assert.match(await text('#solution'),/固定 UTC 时刻的 2 周均已排定/);
+  assert.ok(await q('#text').isEnabled());
+  await q('#file').setInputFiles({name:'invalid.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({...late,mode:'UTC'}))});
+  await page.waitForFunction(()=>document.getElementById('toast').textContent.includes('规则无效'));
+  assert.ok(await q('#panel').isHidden());
+  console.log('Weekly: 5 widths, DST gap/fold, mode, import/export, location edits and two device zones passed.');
+}).catch(e=>{console.error(e);process.exitCode=1;});

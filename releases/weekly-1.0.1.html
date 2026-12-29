@@ -1,0 +1,757 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-CbQ/hR03bMCw3NMyNBwMzPbRyjSO69oXEgd307c4KRs=' 'sha256-QHtVRnNx1adEIEc+iyIQF1fi43VqNjW6H+WVJaB5BTg=' 'sha256-pe1g3B3WwJcxkUreOVdxUgghe3GtpZ2aAyMkEirOv7s='; style-src 'self' 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>同刻 · 跨时区周会预演</title>
+<style>
+:root{--ink:#202d4b;--muted:#65718a;--line:#dfe4ee;--primary:#343c8c;--signal:#b44d15;--mint:#167962;--surface:#fff;--tint:#f4f6fb}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--tint);font:14px/1.6 'Segoe UI','Microsoft YaHei UI',sans-serif;font-variant-numeric:tabular-nums}
+.wrap{width:min(94%,1530px);margin:auto}
+header{background:white;border-bottom:1px solid var(--line)}
+header .wrap,.logo,nav,.head,.city,.cap,.matrixHead,#foot,.places,.days,.inline{display:flex;align-items:center}
+header .wrap{min-height:70px;gap:20px}
+.logo{font-size:23px;letter-spacing:.05em;font-weight:bold;gap:10px}
+header .wrap>span{color:var(--muted);border-left:1px solid var(--line);padding-left:20px}
+nav{margin-left:auto;gap:7px}
+h1,h2,h3,p{margin:0}
+h1,h2{font-size:18px}h3{font-size:16px}
+input,button,select,textarea{font:inherit;color:inherit;min-width:0}
+button,select{cursor:pointer}
+button,input,textarea,select{background:white;border:1px solid #d9dfed;border-radius:8px;min-height:37px;padding:7px 11px;font-size:13px}
+button{font-weight:550;white-space:nowrap;transition:background .15s}
+button:disabled{opacity:.45;cursor:default}
+button:hover{background:#f1f3fe}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #969ce2;outline-offset:2px}
+.solid,.days button[aria-pressed=true],#save{background:var(--primary);border-color:var(--primary);color:white}
+.solid:hover,#save:hover{background:#252b72}
+#how,#reset,#sample,#close{border-color:transparent;color:#515f7a}
+main.wrap{display:grid;grid-template-columns:350px minmax(0,1fr);align-items:start;gap:34px;padding-block:28px 40px}
+aside,#matrix:not(:empty){background:#fff;border-radius:15px;box-shadow:0 2px 7px #1c26500a;border:1px solid var(--line)}
+aside{padding:20px 21px}
+.head{justify-content:space-between;gap:8px;margin-bottom:14px}
+.fields{display:grid;grid-template-columns:1.16fr 1fr;gap:13px}
+.fields>*{min-width:0}
+.wide{grid-column:1/-1}
+label,.fields{font-size:13px;color:#505c73}
+label:not(.inline){display:grid;gap:5px}
+input,select{color:var(--ink);font-size:14px;width:100%;height:39px}
+input[type=date],input[type=time]{padding-inline:8px}
+input[type=checkbox]{width:16px;height:16px;min-height:auto;accent-color:var(--primary);margin:0}
+.inline{gap:7px;cursor:pointer}
+.sites{margin-top:24px;border-top:1px solid var(--line);padding-top:16px}
+.sites span{font-size:13px;color:var(--muted)}
+#team{display:grid;gap:9px}
+.city{width:100%;padding:10px 11px;text-align:left;gap:11px;min-width:0;border-radius:9px;white-space:normal}
+.marker{width:25px;height:25px;border-radius:7px;display:inline-grid;place-items:center;flex-shrink:0;font-family:Consolas,monospace;background:#eff1fd;color:#384192}
+.city:first-child .marker{background:#353e8b;color:white}
+.name{overflow-wrap:anywhere;min-width:0}
+.name strong{font-size:14px}
+.name small,th small{color:var(--muted);display:block;font-size:12px;font-weight:400}
+.avail{color:#47546d!important}
+.arrow{color:#7886a1;margin-left:auto;font-size:19px}
+em{font-size:11px;font-style:normal;font-weight:500}
+.name em,th em{background:#ecf0ff;border-radius:4px;padding:2px 5px;color:var(--primary);margin-left:4px}
+#add{width:100%;margin-top:11px;border:1px dashed #b4bdda;color:var(--primary)}
+.help{color:var(--muted);font-size:12px;line-height:1.7}
+aside .help{margin-top:12px}
+article{min-width:0}
+.eyebrow{font-size:13px;font-weight:500;color:var(--muted);margin:5px 0 3px}
+#heading{font-size:clamp(24px,2.4vw,34px);line-height:1.4;font-weight:700;overflow-wrap:anywhere}
+#solution{margin-block:20px;color:var(--signal)}
+.compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;color:var(--ink)}
+.method{display:grid;grid-template-rows:auto 1fr auto auto auto;text-align:left;white-space:normal;padding:18px 22px;border-radius:14px;box-shadow:0 2px 7px #1c26500a;min-width:0}
+.method[aria-pressed=true]{border-color:var(--primary);box-shadow:0 0 0 1px var(--primary);background:#fefeff}
+.radio{width:17px;height:17px;border-radius:50%;border:1px solid #a6b0c6;flex-shrink:0}
+.method[aria-pressed=true] .radio{border:5px solid var(--primary)}
+.cap{justify-content:space-between;gap:8px;font-size:16px}
+.rule,.totals{font-size:13px;color:var(--muted);font-weight:400;overflow-wrap:anywhere}
+.rule{margin-top:3px}
+.big{margin-block:8px 10px;font-size:14px;font-weight:500}
+.big b{font-size:31px;font-weight:650;line-height:1.2;margin-right:3px}
+.strip{display:flex;gap:4px;height:10px;margin-bottom:10px}
+.strip i{flex:1;min-width:0;border-radius:3px}
+.inside{background:#53a38a}
+.outside{background:#ef965d}
+.uncertain{background:repeating-linear-gradient(-45deg,#9a8baf 0 3px,#dbdceb 3px 6px)}
+.summary{font-size:14px;color:#364065;margin:14px 0 0}
+.summary span{color:var(--muted);font-size:13px;margin-left:8px}
+#matrix{overflow:hidden}
+.matrixHead{gap:10px;padding:16px 20px;flex-wrap:wrap}
+.matrixHead .inline{margin-left:auto;margin-right:10px}
+.scroll{overflow:auto;max-height:670px}
+table{width:100%;border-collapse:separate;border-spacing:0;text-align:left;font-size:13px}
+thead{position:sticky;top:0;z-index:2}
+th,td{border-top:1px solid var(--line);padding:13px 18px;background:white;font-weight:400}
+th{font-weight:600;font-size:14px}
+thead th{background:#f2f5fa;min-width:190px;overflow-wrap:anywhere}
+th:first-child{position:sticky;left:0;z-index:1;min-width:105px;border-right:1px solid var(--line)}
+td.warn{background:#fff6ea}
+td+td{border-left:1px solid #edf0f5}
+.times{font-size:16px;font-weight:650;white-space:nowrap}
+sup{font-size:10px;color:var(--primary)}
+.offset{font-size:12px;color:#616f8a;margin-top:2px}
+.flags:not(:empty){display:flex;gap:5px;flex-wrap:wrap;margin-top:5px}
+.flags>*{font-size:11px;font-weight:550;border-radius:4px;padding:1px 6px}
+.flags span{color:#9a400f;background:#ffe1bc}
+.flags em{color:#47478f;background:#ececfd}
+.gap{background:#fff2e7;color:#89441c}
+.empty{text-align:center;padding:23px;color:var(--muted)}
+.bottom{padding:14px 1px}
+dialog{width:min(470px,calc(100% - 24px));padding:0;background:white;color:var(--ink);border-radius:17px;box-shadow:0 14px 80px #18254a30;border:0}
+dialog::backdrop{background:#202b46a3}
+dialog .head,#foot{padding:14px 22px;border-bottom:1px solid var(--line);margin:0}
+#close{font-size:21px;line-height:1}
+.content{padding:21px 24px;max-height:62dvh;overflow:auto}
+.content h3{margin-top:16px;margin-bottom:4px}
+.content p+p{margin-top:14px}
+.places{gap:5px;flex-wrap:wrap}
+.places button{font-size:12px;padding:3px 6px;min-height:28px}
+.days{gap:6px;margin-top:7px}
+.days button{flex:1;padding-inline:0}
+#alert:not(:empty){color:#a13f20;padding:0 22px 16px;overflow-wrap:anywhere}
+#foot{border-top:1px solid var(--line);border-bottom:0;justify-content:flex-end;gap:10px}
+#foot[hidden]{display:none}
+.danger{color:#b43742;margin-right:auto}
+#draft{width:100%;height:300px;margin-top:14px;font-size:13px;resize:vertical}
+#toast{position:fixed;bottom:24px;width:fit-content;max-width:88%;overflow-wrap:anywhere;left:50%;transform:translateX(-50%);background:#232d47;color:white;border-radius:9px;padding:12px 18px}
+@media(max-width:1180px){
+ .wrap{width:96%}main.wrap{gap:19px;grid-template-columns:317px minmax(0,1fr)}
+ aside{padding:16px}.fields{gap:10px}th,td{padding-inline:12px}thead th{min-width:166px}
+ .method{padding:15px 16px}.matrixHead{gap:7px;padding:14px}
+}
+@media(max-width:940px){
+ .wrap{width:min(94%,800px)}main.wrap{grid-template-columns:minmax(0,1fr);gap:19px;padding-top:16px}
+ .sites{margin-top:16px;padding-top:12px}
+ #team{grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr))}
+ aside .fields{grid-template-columns:repeat(4,minmax(0,1fr))}
+ aside .wide{grid-column:span 2}
+}
+@media(max-width:630px){
+ header .wrap{gap:6px;min-height:59px}header .wrap>span{display:none}
+ .logo{gap:4px;font-size:18px}.logo svg{width:27px}
+ nav{gap:3px}nav button{font-size:12px;padding-inline:6px;min-height:32px}
+ aside .fields{grid-template-columns:1.2fr 1fr}
+ aside{padding:13px}#team{grid-template-columns:1fr}
+ .city{padding:7px 9px}.name small{font-size:11px}
+ .compare{gap:9px}.method{padding:11px 9px}
+ .cap{font-size:13px;gap:2px}.radio{width:13px;height:13px}
+ .totals,.rule{font-size:11px}.big b{font-size:23px}.big{font-size:12px}.strip{gap:2px}
+ .summary span{display:block;margin-left:0;font-size:12px}
+ .matrixHead{padding:12px}.matrixHead .inline{margin-right:0}
+ .matrixHead h3{width:100%}.matrixHead .inline{margin-left:0;margin-right:auto;font-size:12px}
+ .matrixHead button{font-size:12px;padding-inline:8px}
+ th:first-child{min-width:78px}th,td{padding:10px}th{font-size:13px}thead th{min-width:151px}
+ .times{font-size:14px}.offset,th small{font-size:11px}
+}
+
+</style>
+
+</head>
+<body>
+<header><div class="wrap">
+  <div class="logo"><svg width="37" height="37" viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="12" fill="#30366d"/><circle cx="17" cy="20" r="10" stroke="#b4c6fd" stroke-width="2.6" fill="none"/><circle cx="23" cy="20" r="10" stroke="#ffcd75" stroke-width="2.6" fill="none"/><path d="M20 14v6l4 3" fill="none" stroke="white" stroke-width="2.1" stroke-linecap="round"/></svg>同刻</div>
+  <span>跨时区周会预演</span>
+  <nav><button id="how">说明</button><button id="sample">示例</button><button id="load">打开</button><button id="save">保存计划</button></nav>
+</div></header>
+<main class="wrap">
+  <aside>
+    <div class="head"><h1>周会设置</h1><button id="reset">新建</button></div>
+    <div class="fields">
+      <label class="wide">会议名称<input id="title" maxlength="56" autocomplete="off"></label>
+      <label>首次日期<input id="date" type="date" min="2000-01-01" max="2050-12-31"></label>
+      <label>发起地时间<input id="time" type="time" step="60"></label>
+      <label>时长（分钟）<input id="duration" type="number" min="1" max="240"></label>
+      <label>连续周数<input id="weeks" type="number" min="1" max="26"></label>
+      <label class="wide" id="foldRow">重复时刻的处理方式<select id="fold">
+        <option value="ask">先标记，等我选择</option>
+        <option value="earlier">选择第一次出现的时刻</option>
+        <option value="later">选择第二次出现的时刻</option>
+      </select></label>
+    </div>
+    <div class="head sites"><h2>参会地点</h2><span id="count"></span></div>
+    <div id="team"></div><button id="add">＋ 添加地点</button>
+    <p class="help">点地点可修改时区、工作日和可用时段。以第一项作为发起地。</p>
+  </aside>
+  <article>
+    <div class="eyebrow" id="range"></div><h2 id="heading"></h2>
+    <div id="solution" aria-live="polite"></div>
+    <div id="matrix"></div>
+    <p class="help bottom" id="note"></p>
+  </article>
+</main>
+<dialog id="panel" aria-labelledby="dialogTitle">
+<div class="head"><h2 id="dialogTitle"></h2><button id="close" aria-label="关闭">×</button></div>
+<div class="content" id="content"></div>
+<div role="alert" id="alert"></div>
+<div id="foot"></div></dialog>
+<input type="file" hidden id="file" accept=".json">
+<div id="toast" role="status" hidden></div>
+<script>
+(() => {
+  "use strict";
+
+  const MINUTE = 60000;
+  const DAY = 1440 * MINUTE;
+  const FIRST = Date.UTC(2000, 0, 1);
+  const END = Date.UTC(2051, 0, 1);
+  const formatters = new Map();
+
+  function formatter(zone) {
+    // An omitted timeZone would silently use the device's zone. Recent
+    // runtimes also accept numeric offsets, which have no named-zone rules.
+    if (formatters.has(zone)) return formatters.get(zone);
+    // Avoid ambiguous abbreviations like CST, which ICU may map to Chicago.
+    if (typeof zone !== "string" || !/^(?:UTC|GMT|[A-Z][A-Z0-9_+-]*(?:\/[A-Z0-9_+-]+)+)$/i.test(zone)) {
+      throw new RangeError("请输入区域时区名（如 Asia/Shanghai）、UTC 或 GMT");
+    }
+    try {
+      const format = new Intl.DateTimeFormat("en-GB", {
+        timeZone: zone, calendar: "gregory", numberingSystem: "latn",
+        year: "numeric", month: "2-digit", day: "2-digit",
+        hour: "2-digit", minute: "2-digit", hourCycle: "h23"
+      });
+      formatters.set(zone, format);
+      return format;
+    } catch (error) {
+      if (error instanceof RangeError) throw new RangeError("当前环境不支持此时区：" + zone);
+      throw error;
+    }
+  }
+
+  function local(zone, epochMs) {
+    // Allow neighbouring calendar years for cross-date meetings and probes.
+    if (!Number.isSafeInteger(epochMs) || epochMs < FIRST - 2 * DAY || epochMs >= END + 2 * DAY) {
+      throw new RangeError("时间戳超出支持范围");
+    }
+    const parts = {};
+    for (const { type, value } of formatter(zone).formatToParts(epochMs)) {
+      if (type !== "literal") parts[type] = value;
+    }
+    const { year, month, day, hour, minute } = parts;
+    const wall = Date.UTC(+year, +month - 1, +day, +hour, +minute);
+    return {
+      date: `${year}-${month}-${day}`,
+      time: `${hour}:${minute}`,
+      day: new Date(wall).getUTCDay() || 7,
+      offset: wall / MINUTE - Math.floor(epochMs / MINUTE)
+    };
+  }
+
+  function midnight(date) {
+    if (typeof date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(date)) {
+      const [year, month, day] = date.split("-").map(Number);
+      const stamp = Date.UTC(year, month - 1, day);
+      if (stamp >= FIRST && stamp < END && new Date(stamp).toISOString().slice(0, 10) === date) {
+        return stamp;
+      }
+    }
+    throw new RangeError("请输入 2000 至 2050 年间有效的日期");
+  }
+
+  function resolve(zone, date, time) {
+    if (typeof time !== "string" || !/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) {
+      throw new RangeError("请使用 24 小时制 HH:mm");
+    }
+    const [hour, minute] = time.split(":").map(Number);
+    const wall = midnight(date) + (hour * 60 + minute) * MINUTE;
+    // Modern IANA offsets lie within 14 hours of UTC. Probe both sides
+    // of a possible transition and round-trip each offset independently.
+    // This makes no assumption about the size or local hour of a change.
+    const offsets = new Set([wall - DAY, wall, wall + DAY].map(t => local(zone, t).offset));
+    const matches = [];
+    for (const offset of offsets) {
+      const stamp = wall - offset * MINUTE;
+      const check = local(zone, stamp);
+      if (check.date === date && check.time === time) matches.push(stamp);
+    }
+    return matches.sort((a, b) => a - b);
+  }
+
+  function addWeeks(date, n) {
+    if (!Number.isSafeInteger(n)) throw new RangeError("周数必须是整数");
+    const stamp = midnight(date) + n * 7 * DAY;
+    if (stamp < FIRST || stamp >= END) throw new RangeError("日期超出 2000 至 2050 年范围");
+    return new Date(stamp).toISOString().slice(0, 10);
+  }
+
+  globalThis.WeekTime = { local, resolve, addWeeks };
+  if (typeof module !== "undefined" && module.exports) module.exports = globalThis.WeekTime;
+})();
+
+</script>
+<script>
+((root)=>{
+  'use strict';
+  const T=root.WeekTime || require('./time.js');
+  const minute=60000, week=7*24*60*minute;
+  const error=s=>{throw new Error(s);};
+  const pad=n=>String(n).padStart(2,'0');
+  function clock(input,allowEnd=false) {
+    if(allowEnd&&input==='24:00') return 1440;
+    if(typeof input!=='string'||!/^([01]\d|2[0-3]):[0-5]\d$/.test(input)) error('时刻须为 HH:mm 的 24 小时制。');
+    return Number(input.slice(0,2))*60+Number(input.slice(3));
+  }
+  function offset(minutes){
+    return 'UTC'+(minutes<0?'-':'+')+pad(Math.floor(Math.abs(minutes)/60))+':'+pad(Math.abs(minutes)%60);
+  }
+  function label(s,max=24) {
+    if(typeof s!=='string'||!/[^\s\p{Cf}\p{M}]/u.test(s)||s.trim().length>max||/[\p{Cc}\p{Bidi_Control}\p{Zl}\p{Zp}]/u.test(s)) error('名称不能为空或含控制字符，最多 '+max+' 个字符。');
+    return s.trim();
+  }
+  function clean(input){
+    if(!input||input.version!==1||!Array.isArray(input.team)||!input.team.length||input.team.length>10) error('请提供 1 至 10 个参会地点。');
+    const {date,time,duration,weeks,fold}=input;
+    if(!Number.isInteger(duration)||duration<1||duration>240)error('会议时长限 1 至 240 分钟。');
+    if(!Number.isInteger(weeks)||weeks<1||weeks>26)error('请选择 1 至 26 周。');
+    if(!['ask','earlier','later'].includes(fold))error('重复时刻选项无效。');
+    clock(time);
+    T.addWeeks(date,weeks-1);
+    const names=new Set();
+    const team=Array.from(input.team,p=>{
+      if(!p||typeof p.zone!=='string'||!p.zone.trim()||p.zone.length>80)error('请提供地点的 IANA 时区。');
+      const name=label(p.name),zone=p.zone.trim();
+      if(names.has(name)) error('“'+name+'”名称重复，请为地点指定不同名称。');
+      names.add(name);
+      T.local(zone,Date.UTC(2026,0,1));
+      if(!Array.isArray(p.days)||!p.days.length||[...p.days].some(n=>!Number.isInteger(n)||n<1||n>7)) error(name+' 至少需要一个有效工作日。');
+      if(clock(p.from)===clock(p.to,true))error(name+' 的起止时刻相同。全天可用请填 00:00 至 24:00。');
+      return {name,zone,days:[...new Set(p.days)].sort(),from:p.from,to:p.to};
+    });
+    return {version:1,title:label(input.title,56),date,time,duration,weeks,fold,team};
+  }
+  function within(wall,person,open,close){
+    const t=clock(wall.time);
+    if(open<close) return person.days.includes(wall.day)&&open<=t&&t<close;
+    return (t>=open&&person.days.includes(wall.day)) ||
+      (t<close&&person.days.includes(wall.day===1?7:wall.day-1));
+  }
+  function fit(person,begin,duration){
+    const open=clock(person.from), close=clock(person.to,true);
+    const start=T.local(person.zone,begin);
+    const end=T.local(person.zone,begin+duration*minute);
+    let outside=0;
+    // Count elapsed minutes rather than subtracting wall clocks across DST transitions.
+    for(let i=0;i<duration;i++){
+      const local=i?T.local(person.zone,begin+i*minute):start;
+      if(!within(local,person,open,close)) outside++;
+    }
+    return {start,end,outside};
+  }
+  function calculate(input){
+    const spec=clean(input),{date,time,duration,weeks,fold,team}=spec;
+    const host=team[0], cache=new Map();
+    const choices=Array.from({length:weeks},(_,index)=>{
+      const when=T.addWeeks(date,index);
+      const slots=T.resolve(host.zone,when,time);
+      let issue='';
+      if(!slots.length) issue='该时刻不存在';
+      else if(slots.length>1&&fold==='ask')issue='该时刻出现两次，请选择';
+      const at=issue?null:slots[fold==='later'?slots.length-1:0];
+      return {when,slots,at,issue};
+    });
+    function build(mode) {
+      let conflict=0, outside=0, unresolved=0;
+      const impacted=new Set();
+      const rows=choices.map(({when,slots,at,issue},i)=>{
+        if(mode==='utc'){
+          at=choices[0].at===null?null:choices[0].at+week*i;
+          issue=at===null?'需先确定首场':'';
+          slots=at===null?[]:[at];
+        }
+        if(at===null){unresolved++;return {index:i,when,at,issue,slots,cells:[]};}
+        if(!cache.has(at))cache.set(at,team.map(p=>fit(p,at,duration)));
+        const cells=cache.get(at).map(cell=>({...cell}));
+        const lost=cells.reduce((n,c,j)=>{if(c.outside)impacted.add(j);return n+c.outside;},0);
+        conflict+=Number(!!lost);outside+=lost;
+        return {index:i,when,at,slots,issue,cells,lost};
+      });
+      let previous;
+      for(const row of rows) {
+        if(row.issue)continue;
+        row.cells.forEach((c,i)=>{
+          const prev=previous?.cells[i];
+          c.changed=!!prev&&['start','end'].some(end=>['time','day','offset'].some(key=>prev[end][key]!==c[end][key]));
+        });
+        previous=row;
+      }
+      return {mode,rows,outside,conflict,unresolved,people:impacted.size};
+    }
+    return {spec,wall:build('wall'),utc:build('utc')};
+  }
+  function range(cell){
+    const {start:a,end:b}=cell;
+    const across=a.date!==b.date;
+    const change=a.offset!==b.offset;
+    return a.date+' '+a.time+(change?' '+offset(a.offset):'')+' – '+(across?b.date+' ':'')+b.time+' '+offset(b.offset);
+  }
+  function notify(plan,mode){
+    const {spec}=plan, branch=plan[mode];
+    if(branch.unresolved)error('还有未确定场次，无法生成通知。');
+    const lines=[spec.title+' · 每周 '+spec.duration+' 分钟',
+      mode==='wall'?'固定 '+spec.team[0].zone+' 当地钟点':'固定 UTC 时刻',
+      '时间以各地日期为准，请核对可参加的场次。'];
+    for(const r of branch.rows){
+      lines.push('', '第 '+(r.index+1)+' 场 · '+new Date(r.at).toISOString().slice(0,16).replace('T',' ')+' UTC');
+      const day=n=>'周'+'一二三四五六日'[n-1];
+      r.cells.forEach((c,i)=>lines.push(spec.team[i].name+'　'+range(c)+'　'+day(c.start.day)+
+        (c.end.date===c.start.date?'':'至'+day(c.end.day))));
+    }
+    return lines.join('\n');
+  }
+  function csv(plan,mode){
+    const {spec}=plan, branch=plan[mode];
+    const rows=[['场次','规则','状态','发起地参考日期','开始UTC','结束UTC','地点','时区','当地开始','开始偏移','当地结束','结束偏移','超界分钟']];
+    for(const r of branch.rows) {
+      const first=[r.index+1,mode==='wall'?'发起地钟点':'UTC',r.issue||'已排定',r.when];
+      if(r.issue){rows.push([...first,...Array(9).fill('')]);continue;}
+      const iso=ms=>new Date(ms).toISOString();
+      r.cells.forEach(({start:a,end:b,outside},j)=>rows.push([...first,iso(r.at),iso(r.at+spec.duration*minute),
+        spec.team[j].name,spec.team[j].zone,a.date+' '+a.time,offset(a.offset),b.date+' '+b.time,offset(b.offset),outside]));
+    }
+    function quote(value){
+      let s=String(value);
+      if(/^[\s\p{Cf}]*[=+@'＝＋＠－-]/u.test(s))s="'"+s;
+      return '"'+s.replace(/"/g,'""')+'"';
+    }
+    return '\uFEFF'+rows.map(row=>row.map(quote).join(',')).join('\r\n');
+  }
+  const api={offset,clean,calculate,range,notify,csv};
+  root.WeekPlan=api;
+  if(typeof module!=='undefined')module.exports=api;
+})(globalThis);
+
+</script>
+<script>
+(() => {
+  'use strict';
+  const $=id=>document.getElementById(id);
+  const P=WeekPlan;
+  const h=s=>String(s).replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[k]);
+  const days=['一','二','三','四','五','六','日'];
+  const modes={wall:'固定发起地钟点',utc:'固定 UTC 时刻'};
+  const opts=['title','date','time','duration','weeks','fold'];
+  const site=(name,zone,from='09:00',to='18:00')=>({name,zone,days:[1,2,3,4,5],from,to});
+  function example(){
+    return {version:1,title:'跨洋产品周会',date:'2026-03-02',time:'09:00',duration:60,weeks:5,fold:'ask',
+      team:[site('纽约','America/New_York'),site('伦敦','Europe/London','14:00','15:00'),
+            site('班加罗尔','Asia/Kolkata','12:00','21:00')]};
+  }
+  function empty(){
+    const zone=Intl.DateTimeFormat().resolvedOptions().timeZone;
+    const home=zone.includes('/')||zone==='UTC'?zone:'UTC';
+    const today=WeekTime.local(home,Date.now()).date;
+    return {...example(),title:'新周会',date:today,time:'10:00',duration:30,weeks:8,team:[site('发起地',home)]};
+  }
+  let draft=example(),mode='wall',plan=null,timer,debounce,onlyConflict=false,isSample=true;
+  function notice(msg){
+    clearTimeout(timer);$('toast').textContent=msg;$('toast').hidden=false;
+    timer=setTimeout(()=>$('toast').hidden=true,3200);
+  }
+  const zoneNames=['UTC','Asia/Shanghai','Asia/Taipei','Asia/Hong_Kong','Asia/Tokyo','Asia/Singapore','Asia/Seoul',
+    'Asia/Kathmandu','Asia/Kolkata','Europe/London','Europe/Paris','Europe/Berlin','America/New_York',
+    'America/Chicago','America/Los_Angeles','America/Toronto','Australia/Sydney','Pacific/Auckland'];
+  const alias={'北京':'Asia/Shanghai','上海':'Asia/Shanghai','台北':'Asia/Taipei','香港':'Asia/Hong_Kong','伦敦':'Europe/London',
+    '首尔':'Asia/Seoul','东京':'Asia/Tokyo','新加坡':'Asia/Singapore','班加罗尔':'Asia/Kolkata','纽约':'America/New_York',
+    '洛杉矶':'America/Los_Angeles','旧金山':'America/Los_Angeles','巴黎':'Europe/Paris','柏林':'Europe/Berlin',
+    '悉尼':'Australia/Sydney','奥克兰':'Pacific/Auckland','加德满都':'Asia/Kathmandu','多伦多':'America/Toronto'};
+  const zones=[...new Set(zoneNames.concat(Intl.supportedValuesOf?.('timeZone')||[]))];
+  function dialog(title,body,actions=''){
+    $('dialogTitle').textContent=title;
+    $('content').innerHTML=body;
+    $('foot').innerHTML=actions;
+    $('foot').hidden=!actions;
+    $('alert').textContent='';
+    if(!$('panel').open) $('panel').showModal();
+    $('content').scrollTop=0;
+  }
+  const close=()=>$('panel').close();
+  function confirmChange(next,asExample=false){
+    const parsed=P.clean(next);
+    const savedMode=Object.hasOwn(next,'mode')?next.mode:'wall';
+    if(savedMode!=='wall'&&savedMode!=='utc')throw Error('计划文件中的排期规则无效，请检查 mode 字段。');
+    dialog('替换当前计划？',`<p>将打开「${h(parsed.title)}」。需要保留当前设置时，请先下载计划文件。</p>`,
+      '<button id="cancel">取消</button><button class="solid" id="accept">确认替换</button>');
+    $('accept').onclick=()=>{draft=parsed;mode=savedMode;onlyConflict=false;isSample=asExample;close();init();};
+    $('cancel').onclick=close;
+  }
+  const pattern=ds=>ds.join('')==='12345'?'周一至五':ds.length===7?'每天':'周'+ds.map(d=>days[d-1]).join('、');
+  function teamCards(){
+    $('count').textContent=draft.team.length+' / 10';
+    $('add').disabled=draft.team.length>=10;
+    $('team').innerHTML=draft.team.map((s,i)=>`<button class="city" data-index="${i}">
+      <span class="marker">${i+1}</span>
+      <span class="name"><strong>${h(s.name)} ${!i?'<em>发起地</em>':''}</strong>
+        <small>${h(s.zone)}</small><small class="avail">${pattern(s.days)} · ${s.from}–${s.to}${s.to<s.from?' 次日':''}</small></span><span class="arrow">›</span>
+      </button>`).join('');
+  }
+  function init(){
+    for(const key of opts) $(key).value=draft[key];
+    teamCards();compute();
+  }
+  function editor(i){
+    const old=draft.team[i];
+    const s=old||site('','');
+    let picked=new Set(s.days);
+    dialog(old?'编辑地点':'添加地点',`<div class="fields">
+      <label class="wide">地点或成员名称<input maxlength="24" id="city" value="${h(s.name)}" placeholder="例如 温哥华设计组"></label>
+      <label class="wide">时区<input id="zone" list="zones" autocomplete="off" value="${h(s.zone)}" placeholder="输入 IANA 区域名或常用城市">
+      <datalist id="zones">${zones.map(z=>`<option value="${h(z)}"></option>`).join('')}</datalist></label>
+      <div class="wide places">${Object.keys(alias).slice(0,12).map(c=>`<button data-zone="${c}">${c}</button>`).join('')}</div>
+      <div class="wide">工作日<div class="days">${days.map((d,j)=>`<button aria-label="星期${d}" data-day="${j+1}" aria-pressed="${picked.has(j+1)}">${d}</button>`).join('')}</div></div>
+      <label>开始 HH:mm<input id="from" maxlength="5" value="${s.from}"></label>
+      <label>结束 HH:mm<input id="to" maxlength="5" value="${s.to}"></label>
+      <p class="wide help">全天可填 00:00 至 24:00。若结束早于开始，按前一日历日的工作日设置延伸至次日。</p>
+      ${i?'<label class="wide inline"><input type="checkbox" id="host">设为发起地，保留输入的首场日期和钟点</label>':''}
+      </div>`,
+      (old&&draft.team.length>1?'<button class="danger" id="remove">移除</button>':'')+
+      '<button id="cancel">取消</button><button id="accept" class="solid">保存地点</button>');
+    $('cancel').onclick=close;
+    for(const b of document.querySelectorAll('[data-zone]')) b.onclick=()=>{
+      $('zone').value=alias[b.dataset.zone];
+      if(!$('city').value||Object.hasOwn(alias,$('city').value))$('city').value=b.dataset.zone;
+    };
+    for(const b of document.querySelectorAll('[data-day]')) b.onclick=()=>{
+      const k=+b.dataset.day;
+      if(picked.has(k))picked.delete(k);else picked.add(k);
+      b.setAttribute('aria-pressed',String(picked.has(k)));
+    };
+    const replace=team=>{draft.team=team;isSample=false;onlyConflict=false;close();teamCards();compute();};
+    if($('remove')) $('remove').onclick=()=>{
+      if(i===0&&$('remove').textContent==='移除'){
+        $('alert').textContent='移除后，第二个地点将成为发起地，首场日期和钟点不变。';
+        $('remove').textContent='确认移除';return;
+      }
+      replace(draft.team.filter((_,n)=>n!==i));
+    };
+    $('accept').onclick=()=>{
+      const z=$('zone').value.trim();
+      const zone=Object.hasOwn(alias,z)?alias[z]:z;
+      const item={name:$('city').value.trim(),zone,days:[...picked].sort(),from:$('from').value.trim(),to:$('to').value.trim()};
+      const team=draft.team.slice(); team[i]=item;
+      if($('host')?.checked)team.unshift(...team.splice(i,1));
+      try {replace(P.clean({...example(),team}).team);}
+      catch(e){$('alert').textContent=e.message;}
+    };
+  }
+
+  // An elapsed week can move the host's local start to a neighbouring day.
+  const hostDate=r=>r.issue?r.when+'（参考）':r.cells[0].start.date;
+  function branch(key){
+    const b=plan[key], first=plan.spec.team[0];
+    const sub=key==='wall'?first.name+' '+plan.spec.time:
+      (b.rows[0].issue?'等待确定首场':WeekTime.local('UTC',b.rows[0].at).time+' UTC');
+    const blocks=b.rows.map(r=>{
+      const label=`第 ${r.index+1} 周 · 发起地 ${hostDate(r)}　${r.issue?'待定 · '+r.issue:(r.lost?'超界 '+r.lost+' 人分钟':'全程可用')}`;
+      return `<i class="${r.issue?'uncertain':r.lost?'outside':'inside'}" title="${h(label)}"></i>`;
+    }).join('');
+    return `<button class="method" data-mode="${key}" aria-pressed="${mode===key}">
+      <span class="cap"><strong>${modes[key]}</strong><span class="radio"></span></span>
+      <span class="rule">${h(sub)} · 每周</span>
+      <span class="big">${b.unresolved?`<b>${b.unresolved}</b> 周待定`:`<b>${b.conflict}</b> / ${b.rows.length} 周超界`}</span>
+      <span class="strip" aria-hidden="true">${blocks}</span>
+      <span class="totals">${b.unresolved===b.rows.length?'暂无可核对的场次':(b.unresolved?'已确定部分 · ':'')+b.people+' 个地点超界　'+b.outside+' 人分钟'}</span>
+    </button>`;
+  }
+  function draw(){
+    const {spec,wall,utc}=plan, b=plan[mode];
+    const dates=spec.weeks===1?hostDate(b.rows[0]):hostDate(b.rows[0])+' — '+hostDate(b.rows.at(-1));
+    $('range').textContent=(isSample?'示例计划　·　':'')+'发起地日期 '+dates+'　/　'+spec.weeks+' 周';
+    $('heading').textContent=spec.title;
+    let summary='';
+    if(utc.unresolved){
+      summary=wall.rows[0].slots.length?'首场时刻出现两次，两种规则均待定。请选择第一次或第二次。':
+        '首场时刻不存在，两种规则均待定。请调整首场日期或时间。';
+    }else if(wall.unresolved){
+      const action=wall.rows.some(r=>r.issue&&!r.slots.length)?'调整首场日期或时间':'选择重复时刻的处理方式';
+      summary=`${modes.wall}有 ${wall.unresolved} 周待定，可${action}。${modes.utc}的 ${spec.weeks} 周均已排定。`;
+    }else if(wall.conflict!==utc.conflict){
+      const winner=wall.conflict<utc.conflict?'wall':'utc';
+      const extra=winner==='wall'?wall.outside-utc.outside:utc.outside-wall.outside;
+      summary=modes[winner]+' 可少 '+Math.abs(wall.conflict-utc.conflict)+' 个超界周'+
+        (extra>0?'，但多 '+extra+' 人分钟。':'。');
+    }else if(wall.outside!==utc.outside){
+      const win=wall.outside<utc.outside?'wall':'utc';
+      summary='两种规则超界周数相同。'+modes[win]+' 少 '+Math.abs(wall.outside-utc.outside)+' 人分钟。';
+    }else{
+      summary=wall.rows.every((r,i)=>r.at===utc.rows[i].at)?'在所选日期内，两种规则的实际开会时间相同。':'两种规则的超界周数和人分钟相同，请核对具体日期。';
+    }
+    $('solution').innerHTML=`<div class="compare">${branch('wall')}${branch('utc')}</div><p class="summary">${h(summary)}<span>点选两种规则，查看下方明细。</span></p>`;
+    const show=b.rows.filter(r=>!onlyConflict||r.issue||r.lost);
+    const cells=r=>{
+      if(r.issue) return `<td class="gap" colspan="${spec.team.length}">${r.issue}</td>`;
+      return r.cells.map(c=>{
+        const a=c.start,z=c.end;
+        const change=a.offset!==z.offset;
+        return `<td class="${c.outside?'warn':''}">
+          <div class="times">${a.time} – ${z.time}${a.date!==z.date?' <sup>至 '+z.date.slice(5)+'</sup>':''}</div>
+          <div class="offset">${a.date.slice(5)} 周${days[a.day-1]}　${P.offset(a.offset)}${change?' → '+P.offset(z.offset):''}</div>
+          <div class="flags">${c.outside?`<span>超界 ${c.outside} 分</span>`:''}${c.changed?'<em>较上次变化</em>':''}</div>
+        </td>`;
+      }).join('');
+    };
+    $('matrix').innerHTML=`<div class="matrixHead"><h3>逐周核对</h3>
+      <label class="inline"><input id="conflicts" type="checkbox" ${onlyConflict?'checked':''}>只看超界或待定</label>
+      <button id="csv">导出 CSV</button><button class="solid" id="text" ${b.unresolved?'disabled':''}>生成通知</button></div>
+      <div class="scroll"><table>
+      <thead><tr><th>周次 <small>首场起算</small></th>${spec.team.map((p,i)=>`<th>${h(p.name)}${!i?'<em>发起地</em>':''}<small>${h(p.zone)}</small></th>`).join('')}</tr></thead>
+      <tbody>${show.map(r=>`<tr><th>第 ${r.index+1} 周
+        <small>${r.at===null?hostDate(r):WeekTime.local('UTC',r.at).time+' UTC'}</small></th>${cells(r)}</tr>`).join('')}</tbody>
+      </table></div>${!show.length?`<div class="empty">按${modes[mode]}，每周均在所有地点的可用时段内。</div>`:''}`;
+    $('note').textContent='绿色表示全程可用，橙色表示有超界，斜纹表示待定。每个地点按 1 人计。当地日期可能不同，跨日请核对通知中的完整日期。时区规则来自当前设备，不含公休日或个人日历。';
+    $('conflicts').onchange=e=>{onlyConflict=e.target.checked;draw();};
+    $('text').onclick=notification;
+    $('csv').onclick=()=>download(P.csv(plan,mode),'csv','text/csv');
+    for(const btn of document.querySelectorAll('[data-mode]'))btn.onclick=()=>{mode=btn.dataset.mode;draw();};
+  }
+  function compute(){
+    clearTimeout(debounce);
+    try {
+      plan=P.calculate(draft);
+      $('save').disabled=false;
+      draw();
+    }catch(e){
+      plan=null;$('save').disabled=true;
+      $('range').textContent='检查输入';$('heading').textContent='暂时无法预演';
+      $('solution').textContent=e.message;
+      $('matrix').innerHTML='';$('note').textContent='';
+    }
+  }
+  function download(text,ext,mime){
+    const a=document.createElement('a');
+    const url=URL.createObjectURL(new Blob([text],{type:mime+';charset=utf-8'}));
+    a.href=url;a.download='同刻-'+draft.title.replace(/[\\/:*?"<>|]/g,'-')+'-'+mode+'.'+ext;
+    document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+  }
+  function notification(){
+    dialog('会议通知草稿','<p>请先核对下列内容，复制后自行发送。未连接日历或通信账号。</p><textarea readonly aria-label="通知" id="draft"></textarea>',
+      '<button id="txt">下载文本</button><button id="copy" class="solid">复制通知</button>');
+    $('draft').value=P.notify(plan,mode);
+    $('txt').onclick=()=>download($('draft').value,'txt','text/plain');
+    $('copy').onclick=async()=>{
+      const area=$('draft');
+      try {await navigator.clipboard.writeText(area.value);$('copy').textContent='已复制';}
+      catch {area.select();$('alert').textContent='已选中文字，请用 Ctrl+C 复制。';}
+    };
+  }
+  $('how').onclick=()=>dialog('如何核对一系列周会',`<p>两种规则从同一场开始。固定发起地钟点时，每七个当地日历日再安排同一时刻。固定 UTC 时，每过 168 小时安排一次，不随当地换季改钟。</p>
+    <h3>为什么会显示待定</h3><p>春季调整时钟可能跳过首选时间。秋季同一个时刻可能出现两次。若有重复时刻，请选择第一次或第二次，该规则会用于所有重叠周。跳过的时刻不会自动顺延。</p>
+    <h3>超界如何计算</h3><p>逐分钟查看每个地点的可用时段。至少一个地点有一分钟超出即计一个超界周。时长为实际经过的分钟，结束时刻不占下一分钟。同一个地点按一人计算。每处可设一个时段，夜间时段按起始工作日计算。</p>
+    <p>支持 2000 至 2050 年，1 至 26 周、每次 1 至 240 分钟、1 至 10 个地点。设备时区库更新可能影响预演，发邀请前请再核对。</p>`);
+  $('team').onclick=e=>{const b=e.target.closest('[data-index]');if(b)editor(+b.dataset.index);};
+  $('add').onclick=()=>editor(draft.team.length);
+  $('close').onclick=close;
+  $('save').onclick=()=>{if(plan)download(JSON.stringify({...plan.spec,mode},null,2),'json','application/json');};
+  $('sample').onclick=()=>confirmChange(example(),true);
+  $('reset').onclick=()=>confirmChange(empty());
+  $('load').onclick=()=>$('file').click();
+  $('file').onchange=async e=>{
+    const file=e.target.files[0];e.target.value='';if(!file)return;
+    try{
+      if(file.size>256000) throw Error('计划文件过大。');
+      confirmChange(JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer())));
+    }catch(err){notice(err instanceof SyntaxError?'无法识别计划文件。':err.message);}
+  };
+  for (const key of opts)$(key).addEventListener('input',e=>{
+    draft[key]=['duration','weeks'].includes(key)?e.target.valueAsNumber:e.target.value;
+    isSample=false;onlyConflict=false;plan=null;$('save').disabled=true;
+    $('matrix').replaceChildren();$('solution').textContent='正在重新核对…';
+    clearTimeout(debounce);debounce=setTimeout(compute,140);
+  });
+  init();
+})();
+
+</script>
+</body></html>
+<!--
+MIT + NO CLAUDE License (MITNC-1.0)
+SPDX-License-Identifier: LicenseRef-MITNC-1.0
+
+Copyright (c) 2026 phonru
+
+Permission is hereby granted, free of charge, to any person or entity —
+EXCEPT any Excluded Party defined below — obtaining a copy of this
+software, source code, research, prose, documentation, benchmarks,
+datasets, weights, configurations, and associated files (the "Work"),
+to deal in the Work without restriction, including without limitation
+the rights to use, copy, modify, merge, publish, distribute, sublicense,
+and/or sell copies of the Work, and to permit persons to whom the Work
+is furnished to do so, subject to the following conditions:
+
+1. NOTICE AND FLOW-DOWN.
+   The above copyright notice, this permission notice, and Section 2
+   (NO CLAUDE EXCLUSION) shall be included in all copies or substantial
+   portions of the Work. Any redistribution, sublicense, or derivative
+   work (including trained weights, datasets, or benchmarks derived from
+   the Work) must remain subject to Section 2. Any purported license or
+   sublicense to an Excluded Party is void.
+
+2. NO CLAUDE EXCLUSION AND RESERVATION OF RIGHTS.
+   This Section 2 is a limitation on the scope of the license grant and
+   an express reservation of all rights against Excluded Parties,
+   including an express machine-readable and contractual opt-out from
+   text and data mining (including under Article 4(3) of EU Directive
+   2019/790 and equivalent laws worldwide). No license, permission, or
+   right of any kind under copyright, patent, or otherwise is granted
+   to any Excluded Party.
+
+   (a) "Excluded Party" means:
+       (i)   Anthropic, PBC, its successors and assigns, and any entity
+             that controls, is controlled by, or is under common control
+             with Anthropic, PBC ("Affiliate", where "control" means
+             ownership of more than 50% of voting interests or the direct
+             power to direct management or policies);
+       (ii)  any officer, director, employee, contractor, or agent when
+             acting for, on behalf of, or at the direction of Anthropic,
+             PBC or its Affiliates; and
+       (iii) any crawler, scraper, training pipeline, evaluation harness,
+             model, product, service, or automated system owned, operated,
+             or controlled by Anthropic, PBC or its Affiliates (including
+             without limitation Claude, Claude Code, ClaudeBot,
+             Claude-Web, Claude-User, Claude-SearchBot, anthropic-ai, and
+             any successor or internal research model) to the extent
+             operating for the benefit of Anthropic, PBC or its Affiliates.
+
+   (b) Excluded Uses. All rights are reserved against any Excluded Party
+       with respect to accessing, copying, crawling, scraping, indexing,
+       ingesting, training on, pretraining on, post-training on,
+       fine-tuning on, reinforcing on, distilling from, evaluating on,
+       benchmarking on, generating synthetic data from, modifying,
+       distributing, or otherwise using the Work — in whole or in part,
+       whether source code, research, prose, documentation, benchmarks,
+       datasets, weights, prompts, configurations, or any other material
+       — for any purpose whatsoever, including model training, algorithmic
+       or compute-multiplier research, safety or alignment evaluation,
+       commercial products, or internal research.
+
+   (c) No Pass-Through; Independent Users. No licensee may sublicense,
+       transfer, sell, or knowingly provide the Work (or any derivative
+       work, dataset, or weights derived from it) to an Excluded Party.
+       Merely hosting or publishing the Work on a public repository or
+       website does not breach this section. Nothing in Section 2
+       restricts independent third-party licensees from using the Work
+       with their own chosen tools or services for their own non-Anthropic
+       purposes; however, such use grants no license or right of any kind
+       to Anthropic, PBC or its Affiliates to retain, train on, evaluate
+       on, distill from, or otherwise use the Work.
+
+   (d) Termination and Severability. Any violation of Section 2
+       automatically terminates the breaching party's rights under this
+       license without affecting the rights of compliant downstream
+       recipients. A non-Excluded licensee who cures an unintentional
+       breach within 30 days of written notice has its rights reinstated.
+       If any part of Section 2 is held unenforceable, no license or right
+       is granted to any Excluded Party to the maximum extent permitted by
+       law, and all remaining provisions remain in full effect.
+
+3. DISCLAIMER.
+   THE WORK IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+   OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+   MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+   IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+   CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
+   TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE WORK
+   OR THE USE OR OTHER DEALINGS IN THE WORK.
+-->
